@@ -155,9 +155,11 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
 .acts .btn{flex:1;min-width:120px}
 .btn.del{background:transparent;color:var(--off);border:2px solid var(--off)}
 .vhd{display:flex;align-items:flex-start;gap:10px}
-.vhd h2{margin:0;font-size:22px;line-height:1.15;flex:1}.vhd p{margin:2px 0 0;color:var(--mute);font-size:14px;font-weight:500}
+.vhd h2{margin:0;font-size:22px;line-height:1.15;flex:1;color:var(--ink)}
+[hidden]:not(.ib){display:none!important}
+.sheetxt .vuoto{white-space:normal;font-family:system-ui,-apple-system,sans-serif;color:var(--mute);text-align:center;padding:24px 8px}.vhd p{margin:2px 0 0;color:var(--mute);font-size:14px;font-weight:500}
 .tools{display:flex;gap:8px;margin:12px 0 10px;flex-wrap:wrap}
-.tools button{min-height:44px;padding:0 14px;border-radius:22px;background:var(--panel2);font-weight:700}
+.tools button{min-height:44px;padding:0 12px;font-size:15px;border-radius:22px;background:var(--panel2);font-weight:700}
 .tools button.on{background:var(--acc);color:var(--acc-ink)}
 .sheetxt{flex:1;min-height:0;overflow:auto;margin:0 -18px;padding:6px 18px 30px;font-family:ui-monospace,Menlo,monospace;line-height:1.5;white-space:pre;overscroll-behavior:contain}
 .sheetxt .cd{color:var(--acc);font-weight:800;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
@@ -271,7 +273,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
       <label class="fld"><span>Artista</span><input id="edA" autocomplete="off"></label>
       <label class="fld"><span>Capotasto</span><select id="edC"><option value="0">Nessuno</option></select></label>
     </div>
-    <label class="fld"><span>Accordi e testo (scrivi gli accordi sopra le parole o su righe a parte)</span><textarea id="edX" spellcheck="false" autocapitalize="off" placeholder="[Intro]&#10;Em  A  Asus4  A&#10;&#10;[Strofa]&#10;Asus2   G   D   C"></textarea></label>
+    <label class="fld"><span>Accordi e testo (scrivi gli accordi sopra le parole o su righe a parte)</span><textarea id="edX" spellcheck="false" autocapitalize="off" placeholder="Incolla o scrivi qui gli accordi (per esempio copiati da Ultimate Guitar).&#10;&#10;Esempio:&#10;[Intro]&#10;Em   A   Asus4   A"></textarea></label>
   </div>
   <div class="acts"><button class="btn pri" id="edSave">Salva</button><button class="btn" data-close>Annulla</button></div>
   <div class="acts"><button class="btn del" id="edDel" hidden>Elimina canzone</button></div>
@@ -279,7 +281,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
 
 <div class="sheet" id="svSheet"><div class="card big">
   <div class="vhd"><div style="flex:1"><h2 id="svT"></h2><p id="svA"></p></div><button class="ib" data-close aria-label="Chiudi"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
-  <div class="tools"><button id="svM" aria-label="Testo più piccolo">A−</button><button id="svP" aria-label="Testo più grande">A+</button><button id="svS">Scorri</button><button id="svE">Modifica</button></div>
+  <div class="tools"><button id="svM" aria-label="Testo più piccolo">Testo −</button><button id="svP" aria-label="Testo più grande">Testo +</button><button id="svS">Scorri</button><button id="svE">Modifica</button></div>
   <div class="sheetxt" id="svX"></div>
   <p class="tiny">Tocca un accordo verde per vedere come si fa.</p>
 </div></div>
@@ -833,7 +835,7 @@ function renderSheetText(txt){
 function svOpen(id){
   const x=MY.find(m=>m.id===id);if(!x)return;svId=id;
   $('svT').textContent=x.t;$('svA').textContent=[x.a,x.c?'capotasto al '+x.c+'° tasto':''].filter(Boolean).join(' · ');
-  $('svX').innerHTML=renderSheetText(x.x||'');$('svX').style.fontSize=svSize+'px';$('svX').scrollTop=0;
+  $('svX').innerHTML=(x.x||'').trim()?renderSheetText(x.x):'<p class="vuoto">Questa canzone non ha ancora accordi.<br>Tocca <b>Modifica</b> e incollali nel riquadro grande.</p>';$('svX').style.fontSize=svSize+'px';$('svX').scrollTop=0;
   stopScroll();openSheet('svSheet');
 }
 function stopScroll(){clearInterval(svTimer);svTimer=null;$('svS').classList.remove('on');$('svS').textContent='Scorri'}
