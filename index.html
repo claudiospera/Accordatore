@@ -36,14 +36,14 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .read{position:absolute;left:50%;bottom:0;transform:translateX(-50%);text-align:center}
 .bub{width:86px;height:86px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:30px;margin:0 auto;transition:background .2s}
 .bub.ok{background:var(--acc);color:var(--acc-ink)}.bub.bad{background:var(--off);color:#2a0905}
-.bub sub{font-size:14px;vertical-align:baseline;margin-left:1px}
+.bub span{display:inline-flex;align-items:baseline;line-height:1}.bub sub{font-size:15px;vertical-align:baseline;margin-left:2px}
 .freq{color:var(--mute);font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .head{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:6px;margin:10px auto 0;width:100%;max-width:380px;flex:1}
 .col{display:flex;flex-direction:column;gap:14px;justify-content:center}
 .str{width:60px;height:60px;border-radius:50%;background:var(--panel);border:2px solid #2c2e2f;font-weight:800;font-size:19px;position:relative;transition:background .15s,border-color .15s}
 .str.sel{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);box-shadow:0 0 0 5px rgba(166,224,90,.2)}
 .str.done:not(.sel){border-color:var(--acc)}
-.str.done::after{content:"✓";position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:12px;line-height:20px}
+.str.done::after{content:"";position:absolute;top:-3px;right:-3px;width:20px;height:20px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3E%3Cpath d=%27M5.5 10.5l3 3 6-6.5%27 fill=%27none%27 stroke=%27%23142006%27 stroke-width=%272.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/100% no-repeat;box-shadow:0 0 0 3px var(--bg)}
 .head svg{width:100%;max-height:300px;display:block}
 .bar{display:grid;grid-template-columns:1fr 1fr 56px;gap:10px;margin-top:14px}
 .btn{min-height:52px;border-radius:26px;background:var(--panel2);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -245,7 +245,7 @@ function yin(b,sr,fmin,fmax){
   let run=0;d[0]=1;for(let t=1;t<=tMax+1;t++){run+=d[t];d[t]=run?d[t]*t/run:1}
   let tau=-1;
   for(let t=tMin;t<=tMax;t++){if(d[t]<.12){while(t<tMax&&d[t+1]<d[t])t++;tau=t;break}}
-  if(tau<0){let m=1;for(let t=tMin;t<=tMax;t++)if(d[t]<m){m=d[t];tau=t}if(m>.3)return null}
+  if(tau<0){let m=1;for(let t=tMin;t<=tMax;t++)if(d[t]<m){m=d[t];tau=t}if(m>.2)return null}
   const x0=d[tau-1],x1=d[tau],x2=d[tau+1],den=x0+x2-2*x1;
   return sr/(tau+(den?(x0-x2)/(2*den):0));
 }
@@ -257,7 +257,8 @@ function tick(){
   an.getFloatTimeDomainData(buf);
   let rms=0;for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/buf.length);
   if(rms<.006){if(lastHeard&&now-lastHeard>1200){lastHeard=0;hist=[];inTuneSince=0;idle()}return}
-  const I=INST[S.inst],f0=yin(buf,actx.sampleRate,I.fmin,I.fmax);if(!f0)return;
+  const N=notes(),lo=auto?hz(Math.min(...N)):hz(N[sel]),hi=auto?hz(Math.max(...N)):hz(N[sel]);
+  const f0=yin(buf,actx.sampleRate,lo/1.45,hi*1.45);if(!f0)return;
   hist.push(f0);if(hist.length>5)hist.shift();
   const f=median(hist);lastHeard=now;show(f,now);
 }
@@ -266,8 +267,8 @@ function show(f,now){
   if(auto){let best=0;N.forEach((x,i)=>{if(Math.abs(m-x)<Math.abs(m-N[best]))best=i});if(best!==sel){sel=best;inTuneSince=0;render()}}
   const cents=1200*Math.log2(f/hz(N[sel])),near=Math.round(m);
   $('needle').style.transform=`rotate(${(Math.max(-50,Math.min(50,cents))*1.2).toFixed(1)}deg)`;
-  $('bub').innerHTML=`${nn(near)}<sub>${oct(near)}</sub>`;
-  $('freq').textContent=`${f.toFixed(1)} Hz · ${cents>0?'+':''}${Math.round(cents)} cent`;
+  $('bub').innerHTML=`<span>${nn(near)}<sub>${oct(near)}</sub></span>`;
+  $('freq').textContent=`${f.toFixed(1)} Hz · `+(Math.abs(cents)<100?`${cents>0?'+':''}${Math.round(cents)} cent`:`${cents>0?'+':''}${(cents/100).toFixed(1).replace('.',',')} semitoni`);
   const ok=Math.abs(cents)<=4;
   $('bub').className='bub '+(ok?'ok':Math.abs(cents)>15?'bad':'');
   $('hint').textContent=`Obiettivo ${nn(N[sel])}${oct(N[sel])} · ${hz(N[sel]).toFixed(1)} Hz`;
