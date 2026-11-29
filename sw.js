@@ -1,5 +1,5 @@
 // Tiene l'app sul telefono: dopo la prima apertura funziona anche offline.
-const CACHE = 'accordatore-v7';
+const CACHE = 'accordatore-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

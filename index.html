@@ -164,6 +164,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
 .sheetxt{flex:1;min-height:0;overflow:auto;margin:0 -18px;padding:6px 18px 30px;font-family:ui-monospace,Menlo,monospace;line-height:1.5;white-space:pre;overscroll-behavior:contain}
 .sheetxt .cd{color:var(--acc);font-weight:800;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
 .tiny{color:var(--mute);font-size:13px;margin:6px 4px 0}
+.pasterow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.pasterow .tiny{margin:0;flex:1}
 .linkb{color:var(--mute);font-weight:700;font-size:14px;text-decoration:underline;min-height:44px;padding:0 4px}
 @media(prefers-reduced-motion:reduce){#needle,.sw,.sw::after,.beats i{transition:none}}
 </style>
@@ -273,6 +274,7 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
       <label class="fld"><span>Artista</span><input id="edA" autocomplete="off"></label>
       <label class="fld"><span>Capotasto</span><select id="edC"><option value="0">Nessuno</option></select></label>
     </div>
+    <div class="pasterow"><button class="addb" id="edPaste" type="button">Incolla dagli appunti</button><span class="tiny" id="edPmsg" aria-live="polite"></span></div>
     <label class="fld"><span>Accordi e testo (scrivi gli accordi sopra le parole o su righe a parte)</span><textarea id="edX" spellcheck="false" autocapitalize="off" placeholder="Incolla o scrivi qui gli accordi (per esempio copiati da Ultimate Guitar).&#10;&#10;Esempio:&#10;[Intro]&#10;Em   A   Asus4   A"></textarea></label>
   </div>
   <div class="acts"><button class="btn pri" id="edSave">Salva</button><button class="btn" data-close>Annulla</button></div>
@@ -799,10 +801,33 @@ function edOpen(id){
   edId=id;delArm=false;const x=MY.find(m=>m.id===id);
   $('edTitle').textContent=x?'Modifica canzone':'Nuova canzone';
   $('edT').value=x?x.t:($('sQ').value.trim()||'');$('edA').value=x?x.a:'';$('edC').value=x?x.c:0;$('edX').value=x?x.x:'';
-  $('edDel').hidden=!x;$('edDel').textContent='Elimina canzone';
+  $('edDel').hidden=!x;$('edDel').textContent='Elimina canzone';$('edPmsg').textContent='';
   closeSheet('svSheet');openSheet('edSheet');
 }
 $('mNew').onclick=()=>edOpen(null);
+
+/* incolla e ripulisce il testo copiato da Ultimate Guitar e simili */
+function cleanSheet(t){
+  return t.replace(/\r\n?/g,'\n')
+    .replace(/\[\/?(ch|tab)\]/g,'')
+    .replace(/[ \t]+$/gm,'')
+    .replace(/\n{3,}/g,'\n\n')
+    .trim();
+}
+$('edPaste').onclick=async()=>{
+  try{
+    const t=await navigator.clipboard.readText();
+    if(!t||!t.trim()){$('edPmsg').textContent='Gli appunti sono vuoti: prima copia gli accordi dalla pagina.';return}
+    const c=cleanSheet(t),cur=$('edX').value.trim();
+    $('edX').value=cur?cur+'\n\n'+c:c;
+    $('edPmsg').textContent='Incollato. Controlla e tocca Salva.';
+  }catch(e){
+    $('edPmsg').textContent='Il telefono non lo permette da qui: tieni premuto nel riquadro grande e scegli Incolla.';
+    $('edX').focus();
+  }
+};
+$('edX').addEventListener('paste',()=>setTimeout(()=>{$('edX').value=cleanSheet($('edX').value)},0));
+
 $('edSave').onclick=()=>{
   const t=$('edT').value.trim();if(!t){$('edT').focus();$('edT').placeholder='Scrivi almeno il titolo';return}
   const rec={id:edId||Date.now().toString(36),t,a:$('edA').value.trim(),c:+$('edC').value,x:$('edX').value,u:Date.now()};
