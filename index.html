@@ -50,6 +50,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .btn{min-height:52px;border-radius:26px;background:var(--panel2);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn.pri{background:var(--acc);color:var(--acc-ink)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
+#chSheet{z-index:7}
 .sheet.open{display:flex}
 .card{background:var(--panel);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 22px);max-height:88vh;overflow:auto}
 .card h2{font-size:15px;color:var(--mute);font-weight:700;margin:0 0 10px}
@@ -135,6 +136,33 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
 .recent{display:flex;flex-wrap:wrap;gap:8px}
 .recent button{padding:10px 14px;border-radius:20px;background:var(--panel2);font-weight:700;font-size:14px;min-height:44px;text-align:left}
 .note{color:var(--mute);font-size:13px;margin:4px 4px 0}
+
+.mine{display:flex;flex-direction:column;gap:8px}
+.mrowh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.mrowh .lbl{margin:0}
+.addb{min-height:44px;padding:0 16px;border-radius:22px;background:var(--acc);color:var(--acc-ink);font-weight:800}
+.sitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:60px;padding:10px 16px;border-radius:18px;background:var(--panel)}
+.sitem b{display:block;font-size:16px}.sitem small{color:var(--mute);font-size:13px}
+.sitem .chv{margin-left:auto;color:var(--mute)}
+.card.big{max-height:94dvh;display:flex;flex-direction:column}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;color:var(--mute);font-size:14px;font-weight:700;margin-bottom:6px}
+.fld input,.fld textarea,.fld select{width:100%;border:0;border-radius:14px;background:var(--panel2);color:var(--ink);font:inherit;font-size:16px;padding:12px 14px}
+.fld textarea{font-family:ui-monospace,Menlo,monospace;font-size:15px;line-height:1.45;min-height:34dvh;resize:vertical;white-space:pre;overflow-x:auto}
+.fld :focus{outline:2px solid var(--acc)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.acts .btn{flex:1;min-width:120px}
+.btn.del{background:transparent;color:var(--off);border:2px solid var(--off)}
+.vhd{display:flex;align-items:flex-start;gap:10px}
+.vhd h2{margin:0;font-size:22px;line-height:1.15;flex:1}.vhd p{margin:2px 0 0;color:var(--mute);font-size:14px;font-weight:500}
+.tools{display:flex;gap:8px;margin:12px 0 10px;flex-wrap:wrap}
+.tools button{min-height:44px;padding:0 14px;border-radius:22px;background:var(--panel2);font-weight:700}
+.tools button.on{background:var(--acc);color:var(--acc-ink)}
+.sheetxt{flex:1;min-height:0;overflow:auto;margin:0 -18px;padding:6px 18px 30px;font-family:ui-monospace,Menlo,monospace;line-height:1.5;white-space:pre;overscroll-behavior:contain}
+.sheetxt .cd{color:var(--acc);font-weight:800;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.tiny{color:var(--mute);font-size:13px;margin:6px 4px 0}
+.linkb{color:var(--mute);font-weight:700;font-size:14px;text-decoration:underline;min-height:44px;padding:0 4px}
 @media(prefers-reduced-motion:reduce){#needle,.sw,.sw::after,.beats i{transition:none}}
 </style>
 </head>
@@ -212,6 +240,10 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
     <p class="lbl" id="sRecL">Cercate di recente</p>
     <div class="recent" id="sRec"></div>
     <p class="note">Serve internet: i risultati si aprono in Safari o nell'app YouTube.</p>
+    <div class="mrowh"><p class="lbl">Le mie canzoni</p><button class="addb" id="mNew">+ Nuova</button></div>
+    <div class="mine" id="mList"></div>
+    <div class="acts" style="margin-top:2px"><button class="linkb" id="bkCopy">Copia backup</button><button class="linkb" id="bkRest">Ripristina backup</button></div>
+    <p class="tiny" id="bkMsg" aria-live="polite"></p>
   </div>
 </section>
 
@@ -228,6 +260,35 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
   <div class="car" id="chCar"></div>
   <div class="dots" id="chDots"></div>
   <button class="start" id="chPlay"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>Riproduci</button>
+</div></div>
+
+
+<div class="sheet" id="edSheet"><div class="card big">
+  <h2 id="edTitle">Nuova canzone</h2>
+  <div style="overflow:auto;flex:1;min-height:0">
+    <label class="fld"><span>Titolo</span><input id="edT" autocomplete="off"></label>
+    <div class="row2">
+      <label class="fld"><span>Artista</span><input id="edA" autocomplete="off"></label>
+      <label class="fld"><span>Capotasto</span><select id="edC"><option value="0">Nessuno</option></select></label>
+    </div>
+    <label class="fld"><span>Accordi e testo (scrivi gli accordi sopra le parole o su righe a parte)</span><textarea id="edX" spellcheck="false" autocapitalize="off" placeholder="[Intro]&#10;Em  A  Asus4  A&#10;&#10;[Strofa]&#10;Asus2   G   D   C"></textarea></label>
+  </div>
+  <div class="acts"><button class="btn pri" id="edSave">Salva</button><button class="btn" data-close>Annulla</button></div>
+  <div class="acts"><button class="btn del" id="edDel" hidden>Elimina canzone</button></div>
+</div></div>
+
+<div class="sheet" id="svSheet"><div class="card big">
+  <div class="vhd"><div style="flex:1"><h2 id="svT"></h2><p id="svA"></p></div><button class="ib" data-close aria-label="Chiudi"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  <div class="tools"><button id="svM" aria-label="Testo più piccolo">A−</button><button id="svP" aria-label="Testo più grande">A+</button><button id="svS">Scorri</button><button id="svE">Modifica</button></div>
+  <div class="sheetxt" id="svX"></div>
+  <p class="tiny">Tocca un accordo verde per vedere come si fa.</p>
+</div></div>
+
+<div class="sheet" id="bkSheet"><div class="card big">
+  <h2>Ripristina backup</h2>
+  <label class="fld"><span>Incolla qui il testo del backup</span><textarea id="bkX" spellcheck="false" style="min-height:24dvh"></textarea></label>
+  <p class="tiny" id="bkErr" style="color:var(--off)"></p>
+  <div class="acts"><button class="btn pri" id="bkGo">Ripristina</button><button class="btn" data-close>Annulla</button></div>
 </div></div>
 
 <div class="sheet" id="instSheet"><div class="card">
@@ -428,7 +489,7 @@ document.addEventListener('click',ev=>{
   const s=ev.target.closest('[data-i]');if(s){sel=+s.dataset.i;auto=false;hist=[];inTuneSince=0;lastHeard=0;render();return}
   const ins=ev.target.closest('[data-inst]');if(ins){S.inst=ins.dataset.inst;if(!INST[S.inst].tunings[S.tune])S.tune='Standard';sel=0;done.clear();save();render();return}
   const tu=ev.target.closest('[data-tune]');if(tu){S.tune=tu.dataset.tune;done.clear();save();render();return}
-  if(ev.target.closest('[data-close]')||ev.target.classList.contains('sheet'))document.querySelectorAll('.sheet').forEach(x=>x.classList.remove('open'));
+  if(ev.target.closest('[data-close]')||ev.target.classList.contains('sheet')){const sh=ev.target.closest('.sheet');(sh?[sh]:document.querySelectorAll('.sheet')).forEach(x=>x.classList.remove('open'));if(!$('svSheet').classList.contains('open'))stopScroll()}
   const nv=ev.target.closest('[data-v]');if(nv)showView(nv.dataset.v);
 });
 $('instBtn').onclick=()=>$('instSheet').classList.add('open');
@@ -717,6 +778,93 @@ $('sAc').onclick=()=>{SG.ac=!SG.ac;sgSave();songLinks()};
 document.querySelectorAll('.lnk').forEach(a=>a.addEventListener('click',remember));
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rec]');if(r){$('sQ').value=SG.rec[+r.dataset.rec];songLinks()}});
 songLinks();
+
+/* ---------- le mie canzoni ---------- */
+let MY=[],edId=null,svId=null,svSize=15,svTimer=null,delArm=false;
+try{MY=JSON.parse(localStorage.getItem('mie-canzoni')||'[]');if(!Array.isArray(MY))MY=[]}catch(e){MY=[]}
+try{svSize=+localStorage.getItem('mie-canzoni-size')||15}catch(e){}
+const mySave=()=>{try{localStorage.setItem('mie-canzoni',JSON.stringify(MY))}catch(e){$('bkMsg').textContent='Non riesco a salvare: memoria piena o disattivata.'}};
+for(let i=1;i<=9;i++)$('edC').insertAdjacentHTML('beforeend',`<option value="${i}">${i}° tasto</option>`);
+const openSheet=id=>$(id).classList.add('open');
+const closeSheet=id=>$(id).classList.remove('open');
+
+function myRender(){
+  const list=[...MY].sort((a,b)=>a.t.localeCompare(b.t,'it'));
+  $('mList').innerHTML=list.length?list.map(x=>`<button class="sitem" data-my="${esc(x.id)}"><span><b>${esc(x.t)}</b><small>${esc([x.a,x.c?'capotasto '+x.c:''].filter(Boolean).join(' · ')||'—')}</small></span><span class="chv">›</span></button>`).join('')
+    :'<p class="tiny">Nessuna canzone salvata. Tocca “+ Nuova” e incolla gli accordi: restano nel telefono e li vedi anche senza internet.</p>';
+}
+function edOpen(id){
+  edId=id;delArm=false;const x=MY.find(m=>m.id===id);
+  $('edTitle').textContent=x?'Modifica canzone':'Nuova canzone';
+  $('edT').value=x?x.t:($('sQ').value.trim()||'');$('edA').value=x?x.a:'';$('edC').value=x?x.c:0;$('edX').value=x?x.x:'';
+  $('edDel').hidden=!x;$('edDel').textContent='Elimina canzone';
+  closeSheet('svSheet');openSheet('edSheet');
+}
+$('mNew').onclick=()=>edOpen(null);
+$('edSave').onclick=()=>{
+  const t=$('edT').value.trim();if(!t){$('edT').focus();$('edT').placeholder='Scrivi almeno il titolo';return}
+  const rec={id:edId||Date.now().toString(36),t,a:$('edA').value.trim(),c:+$('edC').value,x:$('edX').value,u:Date.now()};
+  const i=MY.findIndex(m=>m.id===rec.id);if(i>=0)MY[i]=rec;else MY.push(rec);
+  mySave();myRender();closeSheet('edSheet');svOpen(rec.id);
+};
+$('edDel').onclick=()=>{
+  if(!delArm){delArm=true;$('edDel').textContent='Tocca di nuovo per eliminare';return}
+  MY=MY.filter(m=>m.id!==edId);mySave();myRender();closeSheet('edSheet');
+};
+
+/* riconosce gli accordi nel testo */
+const CH_RE=/^([A-G])([#b]?)(m|maj7|M7|m7|7|sus2|sus4|add9|6|m6|9|m9|7sus4|m7b5|dim7|dim|aug|\+|°)?(\/[A-G][#b]?)?$/;
+function chordRef(tok){
+  const m=tok.match(CH_RE);if(!m)return null;
+  let pc=[0,2,4,5,7,9,11]['CDEFGAB'.indexOf(m[1])];if(m[2]==='#')pc=(pc+1)%12;if(m[2]==='b')pc=(pc+11)%12;
+  const suf={'M7':'maj7','+':'aug','°':'dim'}[m[3]]??(m[3]||'');
+  const root=CH_ROOTS.find(r=>r.n===m[1]+m[2])||CH_ROOTS.find(r=>r.pc===pc);
+  return CH_TYPES.some(t=>t.s===suf)?root.n+'|'+suf:null;
+}
+function renderSheetText(txt){
+  return txt.split('\n').map(line=>{
+    const parts=line.split(/(\s+)/),toks=parts.filter(p=>p.trim());
+    const ch=toks.filter(t=>CH_RE.test(t.replace(/[()|,]/g,''))).length;
+    const isChordLine=toks.length&&ch/toks.length>=.6;
+    if(!isChordLine)return esc(line);
+    return parts.map(p=>{const c=p.replace(/[()|,]/g,''),ref=p.trim()&&chordRef(c);return ref?`<span class="cd" data-ch="${ref}">${esc(p)}</span>`:esc(p)}).join('');
+  }).join('\n');
+}
+function svOpen(id){
+  const x=MY.find(m=>m.id===id);if(!x)return;svId=id;
+  $('svT').textContent=x.t;$('svA').textContent=[x.a,x.c?'capotasto al '+x.c+'° tasto':''].filter(Boolean).join(' · ');
+  $('svX').innerHTML=renderSheetText(x.x||'');$('svX').style.fontSize=svSize+'px';$('svX').scrollTop=0;
+  stopScroll();openSheet('svSheet');
+}
+function stopScroll(){clearInterval(svTimer);svTimer=null;$('svS').classList.remove('on');$('svS').textContent='Scorri'}
+$('svS').onclick=()=>{
+  if(svTimer)return stopScroll();
+  $('svS').classList.add('on');$('svS').textContent='Ferma';
+  svTimer=setInterval(()=>{const e=$('svX');e.scrollTop+=1;if(e.scrollTop+e.clientHeight>=e.scrollHeight-1)stopScroll()},70);
+};
+const setSize=d=>{svSize=Math.max(11,Math.min(24,svSize+d));$('svX').style.fontSize=svSize+'px';try{localStorage.setItem('mie-canzoni-size',svSize)}catch(e){}};
+$('svM').onclick=()=>setSize(-1);$('svP').onclick=()=>setSize(1);
+$('svE').onclick=()=>{stopScroll();edOpen(svId)};
+
+/* backup: copia e incolla */
+$('bkCopy').onclick=async()=>{
+  const data=JSON.stringify({app:'accordatore',v:1,canzoni:MY});
+  try{await navigator.clipboard.writeText(data);$('bkMsg').textContent=`Backup copiato (${MY.length} canzoni). Incollalo in Note o in una mail per conservarlo.`}
+  catch(e){$('bkMsg').textContent='Non riesco a copiare: il browser non lo permette.'}
+};
+$('bkRest').onclick=()=>{$('bkX').value='';$('bkErr').textContent='';openSheet('bkSheet')};
+$('bkGo').onclick=()=>{
+  try{
+    const d=JSON.parse($('bkX').value),arr=Array.isArray(d)?d:d.canzoni;
+    if(!Array.isArray(arr))throw 0;
+    let n=0;arr.forEach(r=>{if(!r||typeof r.t!=='string')return;
+      const rec={id:String(r.id||Date.now().toString(36)+n),t:r.t,a:String(r.a||''),c:+r.c||0,x:String(r.x||''),u:+r.u||Date.now()};
+      const i=MY.findIndex(m=>m.id===rec.id);if(i>=0)MY[i]=rec;else MY.push(rec);n++});
+    mySave();myRender();closeSheet('bkSheet');$('bkMsg').textContent=`Ripristinate ${n} canzoni.`;
+  }catch(e){$('bkErr').textContent='Il testo incollato non è un backup valido.'}
+};
+document.addEventListener('click',e=>{const m=e.target.closest('[data-my]');if(m)svOpen(m.dataset.my)});
+myRender();
 try{const v=localStorage.getItem('accordatore-view');if(v&&v!=='tuner')showView(v)}catch(e){}
 
 render();
