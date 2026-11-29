@@ -24,7 +24,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .inst .chev{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
 .inst b{display:block;font-size:16px;line-height:1.15}.inst small{color:var(--mute);font-size:14px}
 .auto{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
-.sw{width:56px;height:32px;border-radius:20px;background:#3a3c3d;position:relative;transition:background .2s;flex:none}
+.sw{display:inline-block;vertical-align:middle;width:56px;height:32px;border-radius:20px;background:#3a3c3d;position:relative;transition:background .2s;flex:none}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
 .sw.on{background:var(--acc)}.sw.on::after{transform:translateX(24px)}
 .status{text-align:center;font-weight:800;font-size:clamp(24px,7.5vw,34px);line-height:1.1;margin:clamp(6px,2dvh,18px) 0 4px;min-height:40px;text-wrap:balance}
@@ -74,7 +74,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 .view{display:none;flex-direction:column;flex:1;min-height:0;position:relative}
 .view.on{display:flex}
-.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--panel);border-radius:30px;padding:5px;margin-top:10px;flex:none}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--panel);border-radius:30px;padding:5px;margin-top:10px;flex:none}
 .nav button{min-height:54px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--mute)}
 .nav button.on{background:var(--panel2);color:var(--acc)}
 .vh{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:52px;flex:none}
@@ -124,6 +124,17 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
 .start{width:100%;min-height:58px;border-radius:30px;background:var(--acc);color:var(--acc-ink);font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px}
 .start.stop{background:var(--off);color:var(--off-ink,#2a0905)}
 @media(max-height:700px){.tile{aspect-ratio:1.5}}
+
+.song{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow-y:auto;padding-bottom:12px}
+.song .search{margin:10px 0 0}
+.opt2{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 4px;font-weight:700}
+.lnk{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;border-radius:20px;background:var(--panel);color:var(--ink);text-decoration:none}
+.lnk b{display:block;font-size:17px}.lnk small{color:var(--mute);font-size:13px}
+.lnk .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;font-weight:800;font-size:15px}
+.lnk[aria-disabled=true]{opacity:.45;pointer-events:none}
+.recent{display:flex;flex-wrap:wrap;gap:8px}
+.recent button{padding:10px 14px;border-radius:20px;background:var(--panel2);font-weight:700;font-size:14px;min-height:44px;text-align:left}
+.note{color:var(--mute);font-size:13px;margin:4px 4px 0}
 @media(prefers-reduced-motion:reduce){#needle,.sw,.sw::after,.beats i{transition:none}}
 </style>
 </head>
@@ -189,10 +200,26 @@ input[type=range]{flex:1;accent-color:var(--acc);height:44px}
   <div class="scrollv" id="cList"></div>
 </section>
 
+<section class="view" id="v-songs">
+  <div class="vh"><span></span><h1>Canzoni</h1><span style="width:48px"></span></div>
+  <div class="song">
+    <input class="search" id="sQ" type="search" placeholder="Titolo e artista, es. Weight of Love Black Keys" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <div class="opt2"><span>Versione acustica</span><button id="sAc" aria-label="Versione acustica"><span class="sw" id="sAcSw"></span></button></div>
+    <a class="lnk" id="lUG" target="_blank" rel="noopener"><span class="ic" style="background:#ffc600;color:#111">UG</span><span><b>Accordi e tablature</b><small>Ultimate Guitar</small></span></a>
+    <a class="lnk" id="lYT" target="_blank" rel="noopener"><span class="ic" style="background:#ff0033;color:#fff">▶</span><span><b>Video lezioni</b><small>YouTube · come suonarla</small></span></a>
+    <a class="lnk" id="lYI" target="_blank" rel="noopener"><span class="ic" style="background:#ff0033;color:#fff">▶</span><span><b>Video lezioni in italiano</b><small>YouTube · tutorial chitarra</small></span></a>
+    <a class="lnk" id="lGO" target="_blank" rel="noopener"><span class="ic" style="background:#f3f3ef;color:#1a73e8">G</span><span><b>Accordi da tutto il web</b><small>Google · utile per le canzoni italiane</small></span></a>
+    <p class="lbl" id="sRecL">Cercate di recente</p>
+    <div class="recent" id="sRec"></div>
+    <p class="note">Serve internet: i risultati si aprono in Safari o nell'app YouTube.</p>
+  </div>
+</section>
+
 <nav class="nav" aria-label="Sezioni">
   <button data-v="tuner" class="on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 16a8 8 0 0116 0"/><path d="M12 16l4-6"/><path d="M4 16h2M18 16h2M12 8v2"/></svg>Accordatore</button>
   <button data-v="metro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6l4 18H5z"/><path d="M12 15l5-8"/><path d="M7 15h10"/></svg>Metronomo</button>
   <button data-v="chords"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 4v16M20 4v16M5 4h15M5 9h15M5 14h15"/><circle cx="10" cy="11.5" r="1.8" fill="currentColor"/><circle cx="15" cy="6.5" r="1.8" fill="currentColor"/></svg>Accordi</button>
+  <button data-v="songs"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Canzoni</button>
 </nav>
 </div>
 
@@ -663,6 +690,33 @@ $('mTap').onclick=()=>{const t=performance.now();taps=taps.filter(x=>t-x<2500);t
   if(taps.length>=2){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);M.bpm=60000/d;mRender()}};
 document.addEventListener('click',e=>{const sg=e.target.closest('[data-sig]');if(sg){M.sig=sg.dataset.sig;if(mOn){mBeat=0}mRender()}});
 mRender();
+
+/* ---------- canzoni ---------- */
+let SG={ac:true,rec:[]};try{Object.assign(SG,JSON.parse(localStorage.getItem('canzoni')||'{}'))}catch(e){}
+const sgSave=()=>{try{localStorage.setItem('canzoni',JSON.stringify(SG))}catch(e){}};
+function songLinks(){
+  const q=$('sQ').value.trim(),ac=SG.ac?' acoustic':'',acIt=SG.ac?' acustica':'';
+  const set=(id,url)=>{const a=$(id);if(q){a.href=url;a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true')}};
+  const e=encodeURIComponent;
+  set('lUG','https://www.ultimate-guitar.com/search.php?search_type=title&value='+e(q+ac));
+  set('lYT','https://www.youtube.com/results?search_query='+e(q+ac+' guitar lesson'));
+  set('lYI','https://www.youtube.com/results?search_query='+e(q+acIt+' tutorial chitarra accordi'));
+  set('lGO','https://www.google.com/search?q='+e(q+acIt+' accordi chitarra'));
+  $('sAcSw').classList.toggle('on',SG.ac);
+  $('sRecL').hidden=!SG.rec.length;
+  $('sRec').innerHTML=SG.rec.map((r,i)=>`<button data-rec="${i}">${esc(r)}</button>`).join('');
+}
+function remember(){
+  const q=$('sQ').value.trim();if(!q)return;
+  SG.rec=[q,...SG.rec.filter(r=>r.toLowerCase()!==q.toLowerCase())].slice(0,12);sgSave();
+  setTimeout(songLinks,300);
+}
+$('sQ').addEventListener('input',songLinks);
+$('sQ').addEventListener('keydown',e=>{if(e.key==='Enter'){$('sQ').blur();remember()}});
+$('sAc').onclick=()=>{SG.ac=!SG.ac;sgSave();songLinks()};
+document.querySelectorAll('.lnk').forEach(a=>a.addEventListener('click',remember));
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rec]');if(r){$('sQ').value=SG.rec[+r.dataset.rec];songLinks()}});
+songLinks();
 try{const v=localStorage.getItem('accordatore-view');if(v&&v!=='tuner')showView(v)}catch(e){}
 
 render();
